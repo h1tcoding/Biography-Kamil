@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Kam1l | Hacker Bio</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: monospace;
+}
+
+body {
+  background: black;
+  color: #ff2a2a;
+  overflow-x: hidden;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.container {
+  max-width: 950px;
+  margin: 40px auto;
+  padding: 25px;
+  text-align: center;
+  background: rgba(0,0,0,0.65);
+  border: 1px solid darkred;
+  box-shadow: 0 0 30px #300;
+}
+
+.glitch {
+  font-size: 72px;
+  position: relative;
+  display: inline-block;
+  margin-bottom: 25px;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.glitch::before {
+  color: red;
+  animation: glitch 2s infinite;
+}
+
+.glitch::after {
+  color: darkred;
+  animation: glitch 1.3s infinite;
+}
+
+@keyframes glitch {
+  0% { clip-path: inset(0 0 85% 0); }
+  50% { clip-path: inset(40% 0 40% 0); }
+  100% { clip-path: inset(85% 0 0 0); }
+}
+
+.images {
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  margin: 30px 0;
+  flex-wrap: wrap;
+}
+
+.photo-wrapper {
+  position: relative;
+}
+
+.blurred {
+  width: 230px;
+  filter: blur(6px); /* МЕНЬШЕ БЛЮР */
+  border: 2px solid red;
+}
+
+.question {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 140px;
+  color: red;
+  text-shadow: 0 0 25px red;
+}
+
+.game {
+  width: 230px;
+  border: 2px solid red;
+  box-shadow: 0 0 20px darkred;
+}
+
+.terminal {
+  text-align: left;
+  margin: 30px auto;
+  padding: 20px;
+  max-width: 820px;
+  background: #050000;
+  border: 1px solid red;
+  box-shadow: inset 0 0 20px #300;
+  min-height: 300px;
+}
+
+.terminal::before {
+  content: "root@kam1l:~# cat bio.txt";
+  color: red;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.line {
+  color: #ff6a6a;
+  white-space: pre-wrap;
+}
+
+.cursor {
+  display: inline-block;
+  width: 10px;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+span {
+  color: #ff0000;
+}
+
+/* КНОПКИ */
+button {
+  margin-top: 25px;
+  padding: 14px 32px;
+  background: #4aa3ff;
+  color: black;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  border-radius: 12px; /* ЗАКРУГЛЕНИЕ */
+  box-shadow: 0 0 15px rgba(74,163,255,0.6);
+  transition: 0.25s;
+}
+
+button:hover {
+  background: #78beff;
+  transform: scale(1.05);
+}
+
+/* MODAL */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 10;
+}
+
+.modal-content {
+  background: #120000;
+  padding: 30px;
+  margin: 15% auto;
+  width: 330px;
+  border: 1px solid red;
+  box-shadow: 0 0 25px red;
+  text-align: center;
+  border-radius: 14px;
+}
+
+.modal-content button {
+  width: 100%;
+  margin: 8px 0;
+}
+
+.close {
+  background: darkred;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+  <h1 class="glitch" data-text="KAM1L">KAM1L</h1>
+
+  <div class="images">
+    <div class="photo-wrapper">
+      <img src="photo_me.jpg" class="blurred">
+      <div class="question">?</div>
+    </div>
+    <img src="game.jpg" class="game">
+  </div>
+
+  <div class="terminal" id="terminal">
+    <span class="cursor">█</span>
+  </div>
+
+  <button id="contactBtn">Связаться</button>
+</div>
+
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <h2>Контакты</h2>
+    <button onclick="openTG()">Telegram</button>
+    <button onclick="openWA()">WhatsApp</button>
+    <button onclick="copyPhone()">Скопировать номер</button>
+    <button class="close" onclick="closeModal()">Закрыть</button>
+  </div>
+</div>
+
+<script>
+/* MATRIX */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%^&*";
+const fontSize = 16;
+const columns = canvas.width / fontSize;
+const drops = Array.from({length: columns}).fill(1);
+
+function matrix() {
+  ctx.fillStyle = "rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "#0f0";
+  ctx.font = fontSize + "px monospace";
+
+  drops.forEach((y,i)=>{
+    const text = letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(text,i*fontSize,y*fontSize);
+    if (y*fontSize > canvas.height && Math.random()>0.975) drops[i]=0;
+    drops[i]++;
+  });
+}
+setInterval(matrix,35);
+
+/* TYPING EFFECT */
+const terminal = document.getElementById("terminal");
+const cursor = document.querySelector(".cursor");
+
+const lines = [
+"> Имя: Камиль",
+"> Возраст: 15 лет",
+"> Дата рождения: 12 февраля 2010",
+"> Город: Махачкала, Республика Дагестан",
+"> Место учебы: Школа №26, 9 класс",
+"",
+"> Направление: Backend-разработка",
+"> Основной язык: Python",
+"",
+"> Увлечения:",
+"> - программирование и разработка ПО",
+"> - изучение сетей",
+"> - информационная безопасность",
+"> - Terraria (Calamity + Infernum + Fargo)",
+"",
+"> Пишу индивидуальные программы и сайты на заказ"
+];
+
+let lineIndex = 0;
+let charIndex = 0;
+
+function typeLine() {
+  if (lineIndex >= lines.length) return;
+
+  let current = lines[lineIndex];
+  let lineEl = terminal.querySelectorAll(".line")[lineIndex];
+
+  if (!lineEl) {
+    lineEl = document.createElement("div");
+    lineEl.className = "line";
+    terminal.insertBefore(lineEl, cursor);
+  }
+
+  lineEl.textContent += current[charIndex] || "";
+  charIndex++;
+
+  if (charIndex > current.length) {
+    lineIndex++;
+    charIndex = 0;
+  }
+
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+setInterval(typeLine, 35);
+
+/* MODAL */
+const modal = document.getElementById("modal");
+document.getElementById("contactBtn").onclick = () => modal.style.display = "block";
+function closeModal(){ modal.style.display = "none"; }
+function openTG(){ window.open("https://t.me/h1tcoding","_blank"); }
+function openWA(){ window.open("https://wa.me/79604078239","_blank"); }
+function copyPhone(){
+  navigator.clipboard.writeText("+79604078239");
+  alert("Номер скопирован");
+}
+</script>
+
+</body>
+</html>
+
